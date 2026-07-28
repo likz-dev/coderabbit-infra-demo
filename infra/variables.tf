@@ -36,6 +36,11 @@ variable "availability_zones" {
     condition     = length(var.availability_zones) == 3
     error_message = "availability_zones must contain exactly 3 AZs."
   }
+
+  validation {
+    condition     = length(var.availability_zones) == length(distinct(var.availability_zones))
+    error_message = "availability_zones must contain unique values."
+  }
 }
 
 variable "public_subnet_cidrs" {
@@ -46,6 +51,11 @@ variable "public_subnet_cidrs" {
   validation {
     condition     = length(var.public_subnet_cidrs) == 3
     error_message = "public_subnet_cidrs must contain exactly 3 CIDR blocks."
+  }
+
+  validation {
+    condition     = alltrue([for cidr in var.public_subnet_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "All public_subnet_cidrs must be valid IPv4 CIDR blocks."
   }
 }
 
@@ -58,6 +68,11 @@ variable "private_app_subnet_cidrs" {
     condition     = length(var.private_app_subnet_cidrs) == 3
     error_message = "private_app_subnet_cidrs must contain exactly 3 CIDR blocks."
   }
+
+  validation {
+    condition     = alltrue([for cidr in var.private_app_subnet_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "All private_app_subnet_cidrs must be valid IPv4 CIDR blocks."
+  }
 }
 
 variable "private_data_subnet_cidrs" {
@@ -68,5 +83,10 @@ variable "private_data_subnet_cidrs" {
   validation {
     condition     = length(var.private_data_subnet_cidrs) == 3
     error_message = "private_data_subnet_cidrs must contain exactly 3 CIDR blocks."
+  }
+
+  validation {
+    condition     = alltrue([for cidr in var.private_data_subnet_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "All private_data_subnet_cidrs must be valid IPv4 CIDR blocks."
   }
 }
