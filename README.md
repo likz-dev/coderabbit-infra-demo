@@ -4,7 +4,7 @@ Terraform infrastructure used to showcase [CodeRabbit](https://www.coderabbit.ai
 
 ## Layout
 
-```
+```text
 infra/          # Foundational AWS network baseline
 ```
 
