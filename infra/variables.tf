@@ -28,13 +28,24 @@ variable "vpc_cidr" {
 }
 
 variable "availability_zones" {
-  description = "Exactly three availability zones used for the VPC layers"
+  description = "Exactly three unique availability zones in aws_region. When null, defaults to <region>a/b/c."
   type        = list(string)
-  default     = ["us-east-1a", "us-east-1b", "us-east-1c"]
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = length(var.availability_zones) == 3
-    error_message = "availability_zones must contain exactly 3 AZs."
+    condition = var.availability_zones == null || (
+      length(var.availability_zones) == 3 &&
+      length(distinct(var.availability_zones)) == 3
+    )
+    error_message = "availability_zones must be null or exactly 3 unique AZ names."
+  }
+
+  validation {
+    condition = var.availability_zones == null || alltrue([
+      for az in var.availability_zones : startswith(az, var.aws_region)
+    ])
+    error_message = "Each availability_zones entry must belong to the configured aws_region."
   }
 }
 

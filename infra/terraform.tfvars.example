@@ -4,11 +4,8 @@ aws_region   = "us-east-1"
 
 vpc_cidr = "10.0.0.0/16"
 
-availability_zones = [
-  "us-east-1a",
-  "us-east-1b",
-  "us-east-1c",
-]
+# Optional: defaults to <aws_region>a/b/c when omitted
+# availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]
 
 # Internet layer
 public_subnet_cidrs = [

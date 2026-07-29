@@ -40,5 +40,5 @@ output "private_data_subnet_ids" {
 
 output "availability_zones" {
   description = "Availability zones used by the foundational network"
-  value       = var.availability_zones
+  value       = local.availability_zones
 }
