@@ -24,17 +24,17 @@ output "nat_gateway_public_ip" {
 }
 
 output "public_subnet_ids" {
-  description = "Internet-layer (public) subnet IDs by AZ index"
+  description = "Internet-layer (public) subnet IDs by availability zone"
   value       = { for k, s in aws_subnet.public : k => s.id }
 }
 
 output "private_app_subnet_ids" {
-  description = "Private layer 1 (app) subnet IDs by AZ index"
+  description = "Private layer 1 (app) subnet IDs by availability zone"
   value       = { for k, s in aws_subnet.private_app : k => s.id }
 }
 
 output "private_data_subnet_ids" {
-  description = "Private layer 2 (data) subnet IDs by AZ index"
+  description = "Private layer 2 (data) subnet IDs by availability zone"
   value       = { for k, s in aws_subnet.private_data : k => s.id }
 }
 

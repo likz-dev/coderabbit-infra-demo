@@ -1,12 +1,13 @@
 locals {
   name_prefix = "${var.project_name}-${var.environment}"
 
-  # Index AZs for consistent naming: az1, az2, az3
+  # Key by immutable AZ id so reordering var.availability_zones does not
+  # replace existing subnet/NAT resources. Retain idx for name and CIDR lookups.
   az_map = {
     for idx, az in var.availability_zones :
-    idx => {
-      az   = az
-      name = "az${idx + 1}"
+    az => {
+      index = idx
+      name  = "az${idx + 1}"
     }
   }
 

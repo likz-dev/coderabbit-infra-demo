@@ -3,8 +3,8 @@ resource "aws_subnet" "public" {
   for_each = local.az_map
 
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = var.public_subnet_cidrs[each.key]
-  availability_zone       = each.value.az
+  cidr_block              = var.public_subnet_cidrs[each.value.index]
+  availability_zone       = each.key
   map_public_ip_on_launch = true
 
   tags = merge(local.common_tags, {
@@ -18,8 +18,8 @@ resource "aws_subnet" "private_app" {
   for_each = local.az_map
 
   vpc_id            = aws_vpc.main.id
-  cidr_block        = var.private_app_subnet_cidrs[each.key]
-  availability_zone = each.value.az
+  cidr_block        = var.private_app_subnet_cidrs[each.value.index]
+  availability_zone = each.key
 
   tags = merge(local.common_tags, {
     Name = "${local.name_prefix}-private-app-${each.value.name}"
@@ -32,8 +32,8 @@ resource "aws_subnet" "private_data" {
   for_each = local.az_map
 
   vpc_id            = aws_vpc.main.id
-  cidr_block        = var.private_data_subnet_cidrs[each.key]
-  availability_zone = each.value.az
+  cidr_block        = var.private_data_subnet_cidrs[each.value.index]
+  availability_zone = each.key
 
   tags = merge(local.common_tags, {
     Name = "${local.name_prefix}-private-data-${each.value.name}"
