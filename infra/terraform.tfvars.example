@@ -26,3 +26,9 @@ vpc_cidr = "10.0.0.0/16"
 #   "us-east-1b" = "10.0.21.0/24"
 #   "us-east-1c" = "10.0.22.0/24"
 # }
+
+# Compute layer
+instance_type     = "t3.micro"
+allowed_http_cidr = "0.0.0.0/0"
+# Optional: enable SSH ingress when set (disabled by default)
+# allowed_ssh_cidr = "203.0.113.10/32"

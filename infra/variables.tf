@@ -170,3 +170,32 @@ variable "private_data_subnet_cidrs" {
     error_message = "Subnet CIDR ranges must not overlap across public, private_app, and private_data layers."
   }
 }
+
+variable "instance_type" {
+  description = "EC2 instance type for the compute layer"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "allowed_http_cidr" {
+  description = "IPv4 CIDR allowed to reach the compute layer over HTTP"
+  type        = string
+  default     = "0.0.0.0/0"
+
+  validation {
+    condition     = can(cidrhost(var.allowed_http_cidr, 0)) && !strcontains(var.allowed_http_cidr, ":")
+    error_message = "allowed_http_cidr must be a valid IPv4 CIDR block."
+  }
+}
+
+variable "allowed_ssh_cidr" {
+  description = "IPv4 CIDR allowed to reach the compute layer over SSH. When null, SSH ingress is disabled."
+  type        = string
+  default     = null
+  nullable    = true
+
+  validation {
+    condition     = var.allowed_ssh_cidr == null || (can(cidrhost(var.allowed_ssh_cidr, 0)) && !strcontains(var.allowed_ssh_cidr, ":"))
+    error_message = "allowed_ssh_cidr must be null or a valid IPv4 CIDR block."
+  }
+}

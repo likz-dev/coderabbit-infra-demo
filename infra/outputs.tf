@@ -42,3 +42,13 @@ output "availability_zones" {
   description = "Availability zones used by the foundational network"
   value       = local.availability_zones
 }
+
+output "web_instance_id" {
+  description = "ID of the public NGINX EC2 instance"
+  value       = aws_instance.web.id
+}
+
+output "web_instance_public_ip" {
+  description = "Public IP of the public NGINX EC2 instance"
+  value       = aws_instance.web.public_ip
+}
