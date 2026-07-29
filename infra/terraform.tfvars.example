@@ -7,23 +7,22 @@ vpc_cidr = "10.0.0.0/16"
 # Optional: defaults to <aws_region>a/b/c when omitted
 # availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]
 
-# Internet layer
-public_subnet_cidrs = [
-  "10.0.0.0/24",
-  "10.0.1.0/24",
-  "10.0.2.0/24",
-]
-
-# Private layer 1 — app (egress via shared NAT)
-private_app_subnet_cidrs = [
-  "10.0.10.0/24",
-  "10.0.11.0/24",
-  "10.0.12.0/24",
-]
-
-# Private layer 2 — data (no internet egress)
-private_data_subnet_cidrs = [
-  "10.0.20.0/24",
-  "10.0.21.0/24",
-  "10.0.22.0/24",
-]
+# Optional AZ-keyed CIDRs (recommended once applied so reordering AZs
+# does not rematch CIDRs). When omitted, defaults are zipped by AZ order.
+# public_subnet_cidrs = {
+#   "us-east-1a" = "10.0.0.0/24"
+#   "us-east-1b" = "10.0.1.0/24"
+#   "us-east-1c" = "10.0.2.0/24"
+# }
+#
+# private_app_subnet_cidrs = {
+#   "us-east-1a" = "10.0.10.0/24"
+#   "us-east-1b" = "10.0.11.0/24"
+#   "us-east-1c" = "10.0.12.0/24"
+# }
+#
+# private_data_subnet_cidrs = {
+#   "us-east-1a" = "10.0.20.0/24"
+#   "us-east-1b" = "10.0.21.0/24"
+#   "us-east-1c" = "10.0.22.0/24"
+# }

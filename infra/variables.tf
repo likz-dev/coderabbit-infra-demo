@@ -50,25 +50,34 @@ variable "availability_zones" {
 }
 
 variable "public_subnet_cidrs" {
-  description = "CIDR blocks for the internet (public) layer, one per AZ"
-  type        = list(string)
-  default     = ["10.0.0.0/24", "10.0.1.0/24", "10.0.2.0/24"]
+  description = "AZ-keyed CIDR blocks for the internet (public) layer. When null, default CIDRs are assigned to availability_zones in order."
+  type        = map(string)
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = length(var.public_subnet_cidrs) == 3
-    error_message = "public_subnet_cidrs must contain exactly 3 CIDR blocks."
+    condition = var.public_subnet_cidrs == null || (
+      length(var.public_subnet_cidrs) == 3 &&
+      alltrue([for az in keys(var.public_subnet_cidrs) : startswith(az, var.aws_region)]) &&
+      (
+        var.availability_zones != null
+        ? setequal(keys(var.public_subnet_cidrs), var.availability_zones)
+        : setequal(keys(var.public_subnet_cidrs), ["${var.aws_region}a", "${var.aws_region}b", "${var.aws_region}c"])
+      )
+    )
+    error_message = "public_subnet_cidrs must be null or a map of exactly 3 AZ keys matching availability_zones (or <region>a/b/c when AZs are unset)."
   }
 
   validation {
-    condition = alltrue([
-      for c in var.public_subnet_cidrs : can(cidrhost(c, 0)) && !strcontains(c, ":")
+    condition = var.public_subnet_cidrs == null || alltrue([
+      for c in values(var.public_subnet_cidrs) : can(cidrhost(c, 0)) && !strcontains(c, ":")
     ])
     error_message = "public_subnet_cidrs must contain valid IPv4 CIDR blocks."
   }
 
   validation {
-    condition = alltrue([
-      for c in var.public_subnet_cidrs :
+    condition = var.public_subnet_cidrs == null || alltrue([
+      for c in values(var.public_subnet_cidrs) :
       tonumber(split("/", c)[1]) >= tonumber(split("/", var.vpc_cidr)[1]) &&
       cidrhost(var.vpc_cidr, 0) == cidrhost("${split("/", c)[0]}/${split("/", var.vpc_cidr)[1]}", 0)
     ])
@@ -77,25 +86,34 @@ variable "public_subnet_cidrs" {
 }
 
 variable "private_app_subnet_cidrs" {
-  description = "CIDR blocks for private layer 1 (app), one per AZ — egress via shared NAT"
-  type        = list(string)
-  default     = ["10.0.10.0/24", "10.0.11.0/24", "10.0.12.0/24"]
+  description = "AZ-keyed CIDR blocks for private layer 1 (app). When null, default CIDRs are assigned to availability_zones in order."
+  type        = map(string)
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = length(var.private_app_subnet_cidrs) == 3
-    error_message = "private_app_subnet_cidrs must contain exactly 3 CIDR blocks."
+    condition = var.private_app_subnet_cidrs == null || (
+      length(var.private_app_subnet_cidrs) == 3 &&
+      alltrue([for az in keys(var.private_app_subnet_cidrs) : startswith(az, var.aws_region)]) &&
+      (
+        var.availability_zones != null
+        ? setequal(keys(var.private_app_subnet_cidrs), var.availability_zones)
+        : setequal(keys(var.private_app_subnet_cidrs), ["${var.aws_region}a", "${var.aws_region}b", "${var.aws_region}c"])
+      )
+    )
+    error_message = "private_app_subnet_cidrs must be null or a map of exactly 3 AZ keys matching availability_zones (or <region>a/b/c when AZs are unset)."
   }
 
   validation {
-    condition = alltrue([
-      for c in var.private_app_subnet_cidrs : can(cidrhost(c, 0)) && !strcontains(c, ":")
+    condition = var.private_app_subnet_cidrs == null || alltrue([
+      for c in values(var.private_app_subnet_cidrs) : can(cidrhost(c, 0)) && !strcontains(c, ":")
     ])
     error_message = "private_app_subnet_cidrs must contain valid IPv4 CIDR blocks."
   }
 
   validation {
-    condition = alltrue([
-      for c in var.private_app_subnet_cidrs :
+    condition = var.private_app_subnet_cidrs == null || alltrue([
+      for c in values(var.private_app_subnet_cidrs) :
       tonumber(split("/", c)[1]) >= tonumber(split("/", var.vpc_cidr)[1]) &&
       cidrhost(var.vpc_cidr, 0) == cidrhost("${split("/", c)[0]}/${split("/", var.vpc_cidr)[1]}", 0)
     ])
@@ -104,36 +122,45 @@ variable "private_app_subnet_cidrs" {
 }
 
 variable "private_data_subnet_cidrs" {
-  description = "CIDR blocks for private layer 2 (data), one per AZ — no internet egress"
-  type        = list(string)
-  default     = ["10.0.20.0/24", "10.0.21.0/24", "10.0.22.0/24"]
+  description = "AZ-keyed CIDR blocks for private layer 2 (data). When null, default CIDRs are assigned to availability_zones in order."
+  type        = map(string)
+  default     = null
+  nullable    = true
 
   validation {
-    condition     = length(var.private_data_subnet_cidrs) == 3
-    error_message = "private_data_subnet_cidrs must contain exactly 3 CIDR blocks."
+    condition = var.private_data_subnet_cidrs == null || (
+      length(var.private_data_subnet_cidrs) == 3 &&
+      alltrue([for az in keys(var.private_data_subnet_cidrs) : startswith(az, var.aws_region)]) &&
+      (
+        var.availability_zones != null
+        ? setequal(keys(var.private_data_subnet_cidrs), var.availability_zones)
+        : setequal(keys(var.private_data_subnet_cidrs), ["${var.aws_region}a", "${var.aws_region}b", "${var.aws_region}c"])
+      )
+    )
+    error_message = "private_data_subnet_cidrs must be null or a map of exactly 3 AZ keys matching availability_zones (or <region>a/b/c when AZs are unset)."
   }
 
   validation {
-    condition = alltrue([
-      for c in var.private_data_subnet_cidrs : can(cidrhost(c, 0)) && !strcontains(c, ":")
+    condition = var.private_data_subnet_cidrs == null || alltrue([
+      for c in values(var.private_data_subnet_cidrs) : can(cidrhost(c, 0)) && !strcontains(c, ":")
     ])
     error_message = "private_data_subnet_cidrs must contain valid IPv4 CIDR blocks."
   }
 
   validation {
-    condition = alltrue([
-      for c in var.private_data_subnet_cidrs :
+    condition = var.private_data_subnet_cidrs == null || alltrue([
+      for c in values(var.private_data_subnet_cidrs) :
       tonumber(split("/", c)[1]) >= tonumber(split("/", var.vpc_cidr)[1]) &&
       cidrhost(var.vpc_cidr, 0) == cidrhost("${split("/", c)[0]}/${split("/", var.vpc_cidr)[1]}", 0)
     ])
     error_message = "Each private_data_subnet_cidrs entry must be contained within vpc_cidr."
   }
 
-  # Cross-layer overlap check (also covers within-list overlaps).
+  # Cross-layer overlap check when all three maps are provided explicitly.
   validation {
-    condition = alltrue(flatten([
-      for i, a in concat(var.public_subnet_cidrs, var.private_app_subnet_cidrs, var.private_data_subnet_cidrs) : [
-        for j, b in concat(var.public_subnet_cidrs, var.private_app_subnet_cidrs, var.private_data_subnet_cidrs) :
+    condition = var.public_subnet_cidrs == null || var.private_app_subnet_cidrs == null || var.private_data_subnet_cidrs == null || alltrue(flatten([
+      for i, a in concat(values(var.public_subnet_cidrs), values(var.private_app_subnet_cidrs), values(var.private_data_subnet_cidrs)) : [
+        for j, b in concat(values(var.public_subnet_cidrs), values(var.private_app_subnet_cidrs), values(var.private_data_subnet_cidrs)) :
         i >= j || (
           cidrhost("${split("/", a)[0]}/${min(tonumber(split("/", a)[1]), tonumber(split("/", b)[1]))}", 0) !=
           cidrhost("${split("/", b)[0]}/${min(tonumber(split("/", a)[1]), tonumber(split("/", b)[1]))}", 0)
