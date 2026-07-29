@@ -22,7 +22,7 @@ variable "vpc_cidr" {
   default     = "10.0.0.0/16"
 
   validation {
-    condition     = can(cidrhost(var.vpc_cidr, 0))
+    condition     = can(cidrhost(var.vpc_cidr, 0)) && !strcontains(var.vpc_cidr, ":")
     error_message = "vpc_cidr must be a valid IPv4 CIDR block."
   }
 }
@@ -47,6 +47,22 @@ variable "public_subnet_cidrs" {
     condition     = length(var.public_subnet_cidrs) == 3
     error_message = "public_subnet_cidrs must contain exactly 3 CIDR blocks."
   }
+
+  validation {
+    condition = alltrue([
+      for c in var.public_subnet_cidrs : can(cidrhost(c, 0)) && !strcontains(c, ":")
+    ])
+    error_message = "public_subnet_cidrs must contain valid IPv4 CIDR blocks."
+  }
+
+  validation {
+    condition = alltrue([
+      for c in var.public_subnet_cidrs :
+      tonumber(split("/", c)[1]) >= tonumber(split("/", var.vpc_cidr)[1]) &&
+      cidrhost(var.vpc_cidr, 0) == cidrhost("${split("/", c)[0]}/${split("/", var.vpc_cidr)[1]}", 0)
+    ])
+    error_message = "Each public_subnet_cidrs entry must be contained within vpc_cidr."
+  }
 }
 
 variable "private_app_subnet_cidrs" {
@@ -58,6 +74,22 @@ variable "private_app_subnet_cidrs" {
     condition     = length(var.private_app_subnet_cidrs) == 3
     error_message = "private_app_subnet_cidrs must contain exactly 3 CIDR blocks."
   }
+
+  validation {
+    condition = alltrue([
+      for c in var.private_app_subnet_cidrs : can(cidrhost(c, 0)) && !strcontains(c, ":")
+    ])
+    error_message = "private_app_subnet_cidrs must contain valid IPv4 CIDR blocks."
+  }
+
+  validation {
+    condition = alltrue([
+      for c in var.private_app_subnet_cidrs :
+      tonumber(split("/", c)[1]) >= tonumber(split("/", var.vpc_cidr)[1]) &&
+      cidrhost(var.vpc_cidr, 0) == cidrhost("${split("/", c)[0]}/${split("/", var.vpc_cidr)[1]}", 0)
+    ])
+    error_message = "Each private_app_subnet_cidrs entry must be contained within vpc_cidr."
+  }
 }
 
 variable "private_data_subnet_cidrs" {
@@ -68,5 +100,35 @@ variable "private_data_subnet_cidrs" {
   validation {
     condition     = length(var.private_data_subnet_cidrs) == 3
     error_message = "private_data_subnet_cidrs must contain exactly 3 CIDR blocks."
+  }
+
+  validation {
+    condition = alltrue([
+      for c in var.private_data_subnet_cidrs : can(cidrhost(c, 0)) && !strcontains(c, ":")
+    ])
+    error_message = "private_data_subnet_cidrs must contain valid IPv4 CIDR blocks."
+  }
+
+  validation {
+    condition = alltrue([
+      for c in var.private_data_subnet_cidrs :
+      tonumber(split("/", c)[1]) >= tonumber(split("/", var.vpc_cidr)[1]) &&
+      cidrhost(var.vpc_cidr, 0) == cidrhost("${split("/", c)[0]}/${split("/", var.vpc_cidr)[1]}", 0)
+    ])
+    error_message = "Each private_data_subnet_cidrs entry must be contained within vpc_cidr."
+  }
+
+  # Cross-layer overlap check (also covers within-list overlaps).
+  validation {
+    condition = alltrue(flatten([
+      for i, a in concat(var.public_subnet_cidrs, var.private_app_subnet_cidrs, var.private_data_subnet_cidrs) : [
+        for j, b in concat(var.public_subnet_cidrs, var.private_app_subnet_cidrs, var.private_data_subnet_cidrs) :
+        i >= j || (
+          cidrhost("${split("/", a)[0]}/${min(tonumber(split("/", a)[1]), tonumber(split("/", b)[1]))}", 0) !=
+          cidrhost("${split("/", b)[0]}/${min(tonumber(split("/", a)[1]), tonumber(split("/", b)[1]))}", 0)
+        )
+      ]
+    ]))
+    error_message = "Subnet CIDR ranges must not overlap across public, private_app, and private_data layers."
   }
 }
